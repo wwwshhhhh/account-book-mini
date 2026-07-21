@@ -1,0 +1,185 @@
+<view class="container">
+  <view class="card">
+    <view class="balance-section">
+      <view class="balance-label">本月结余</view>
+      <view class="balance-amount">¥{{balance}}</view>
+    </view>
+    <view class="balance-detail">
+      <view class="detail-item">
+        <view class="detail-label">本月收入</view>
+        <view class="detail-value text-success">¥{{income}}</view>
+      </view>
+      <view class="detail-divider"></view>
+      <view class="detail-item">
+        <view class="detail-label">本月支出</view>
+        <view class="detail-value text-danger">¥{{expense}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="type-tabs">
+      <view 
+        class="type-tab {{currentType === 'expense' ? 'active' : ''}}" 
+        bindtap="onTypeTap"
+        data-type="expense"
+      >
+        支出
+      </view>
+      <view 
+        class="type-tab {{currentType === 'income' ? 'active' : ''}}" 
+        bindtap="onTypeTap"
+        data-type="income"
+      >
+        收入
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="date-row" bindtap="showDatePicker">
+        <text class="form-label">日期</text>
+        <text class="date-value">{{currentDate}}</text>
+        <text class="date-arrow">></text>
+      </view>
+
+      <view class="amount-section">
+        <text class="amount-label">金额</text>
+        <view class="amount-display">
+          <text class="amount-symbol">¥</text>
+          <text class="amount-value">{{displayAmount}}</text>
+        </view>
+      </view>
+
+      <view class="category-section">
+        <text class="form-label">分类</text>
+        <view class="category-grid">
+          <view 
+            class="category-item {{selectedCategory === item.name ? 'selected' : ''}}" 
+            wx:for="{{currentCategories}}" 
+            wx:key="name"
+            bindtap="onCategoryTap"
+            data-name="{{item.name}}"
+          >
+            <view class="category-icon" style="background-color: {{item.color}}"></view>
+            <text class="category-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="remark-section">
+        <text class="form-label">备注</text>
+        <input 
+          class="remark-input" 
+          placeholder="请输入备注（最多50字）" 
+          value="{{remark}}" 
+          bindinput="onRemarkInput"
+          maxlength="50"
+        />
+      </view>
+
+      <button class="save-btn" bindtap="saveBill" disabled="{{!canSave}}">
+        保存
+      </button>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-header">
+      <text class="page-title">今日账单</text>
+      <text class="today-summary">
+        支出 ¥{{todayExpense}} | 收入 ¥{{todayIncome}}
+      </text>
+    </view>
+    <scroll-view class="today-list-scroll" scroll-y>
+      <view wx:if="{{todayRecords.length === 0}}" class="empty-state">
+        <view class="empty-icon"></view>
+        <text class="empty-text">今日暂无账单</text>
+        <text class="empty-hint">快记一笔吧</text>
+      </view>
+      <view wx:else>
+        <view 
+          wx:for="{{todayRecords}}" 
+          wx:key="id"
+          class="slide-item"
+          bindtouchstart="onTouchStart"
+          bindtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd"
+          data-id="{{item.id}}"
+        >
+        <view class="slide-delete-btn" bindtap="onDeleteTap" data-id="{{item.id}}">
+          <text class="delete-text">删除</text>
+        </view>
+        <view 
+          class="slide-content" 
+          style="transform: translateX({{item.offset || 0}}px)"
+        >
+          <view class="today-icon" style="background-color: {{item.categoryColor}}"></view>
+          <view class="today-info">
+            <view class="today-category">{{item.category}}</view>
+            <view class="today-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
+          </view>
+          <view class="today-amount {{item.type === 'expense' ? 'text-danger' : 'text-success'}}">
+            {{item.type === 'expense' ? '-' : '+'}}¥{{item.amount}}
+          </view>
+        </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="card">
+    <view class="section-header">
+      <text class="page-title">最近记录</text>
+      <text class="view-all" bindtap="viewAll">查看全部</text>
+    </view>
+    <view class="record-list">
+      <view class="record-item" wx:for="{{records}}" wx:key="id">
+        <view class="record-icon" style="background-color: {{item.categoryColor}}"></view>
+        <view class="record-info">
+          <view class="record-category">{{item.category}}</view>
+          <view class="record-date">{{item.date}}</view>
+        </view>
+        <view class="record-amount {{item.type === 'expense' ? 'text-danger' : 'text-success'}}">
+          {{item.type === 'expense' ? '-' : '+'}}¥{{item.amount}}
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{records.length === 0}}">
+        暂无记录，快去记一笔吧
+      </view>
+    </view>
+  </view>
+
+  <view class="number-keyboard">
+    <view class="keyboard-row">
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="1">1</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="2">2</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="3">3</view>
+      <view class="keyboard-key keyboard-delete" bindtap="deleteNumber">
+        <text class="delete-icon">⌫</text>
+      </view>
+    </view>
+    <view class="keyboard-row">
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="4">4</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="5">5</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="6">6</view>
+      <view class="keyboard-key keyboard-save" bindtap="saveBill" disabled="{{!canSave}}">
+        完成
+      </view>
+    </view>
+    <view class="keyboard-row">
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="7">7</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="8">8</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num="9">9</view>
+      <view class="keyboard-key keyboard-save" bindtap="saveBill" disabled="{{!canSave}}">
+        完成
+      </view>
+    </view>
+    <view class="keyboard-row">
+      <view class="keyboard-key keyboard-zero" bindtap="onKeyboardTap" data-num="0">0</view>
+      <view class="keyboard-key" bindtap="onKeyboardTap" data-num=".">.</view>
+      <view class="keyboard-key keyboard-save" bindtap="saveBill" disabled="{{!canSave}}">
+        完成
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,86 @@
+<view class="container">
+  <view class="month-selector">
+    <view class="month-arrow" bindtap="prevMonth">‹</view>
+    <view class="month-text" bindtap="showMonthPicker">{{currentYear}}年{{currentMonth}}月</view>
+    <view class="month-arrow" bindtap="nextMonth">›</view>
+  </view>
+
+  <view class="stats-cards" wx:if="{{hasData}}">
+    <view class="stat-card expense-card">
+      <view class="stat-icon expense-icon"></view>
+      <view class="stat-info">
+        <view class="stat-label">本月支出</view>
+        <view class="stat-value">¥{{totalExpense}}</view>
+      </view>
+    </view>
+    <view class="stat-card income-card">
+      <view class="stat-icon income-icon"></view>
+      <view class="stat-info">
+        <view class="stat-label">本月收入</view>
+        <view class="stat-value">¥{{totalIncome}}</view>
+      </view>
+    </view>
+    <view class="stat-card balance-card">
+      <view class="stat-icon balance-icon"></view>
+      <view class="stat-info">
+        <view class="stat-label">本月结余</view>
+        <view class="stat-value {{balance >= 0 ? 'text-success' : 'text-danger'}}">¥{{balance}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{hasData}}">
+    <view class="section-header">
+      <text class="page-title">支出分类占比</text>
+    </view>
+    <view class="pie-container">
+      <view class="pie-chart">
+        <view 
+          class="pie-ring" 
+          style="background: conic-gradient({{pieGradient}})"
+        ></view>
+        <view class="pie-center">
+          <view class="pie-total">¥{{totalExpense}}</view>
+          <view class="pie-label">总支出</view>
+        </view>
+      </view>
+      <view class="pie-legend">
+        <view class="legend-item" wx:for="{{categoryStats}}" wx:key="name">
+          <view class="legend-dot" style="background-color: {{item.color}}"></view>
+          <view class="legend-text">{{item.name}}</view>
+          <view class="legend-right">
+            <text class="legend-amount">¥{{item.amount}}</text>
+            <text class="legend-percent">{{item.percent}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{hasData}}">
+    <view class="section-header">
+      <text class="page-title">分类明细</text>
+    </view>
+    <view class="category-list">
+      <view class="category-item" wx:for="{{categoryStats}}" wx:key="name">
+        <view class="category-icon" style="background-color: {{item.color}}"></view>
+        <view class="category-info">
+          <view class="category-name">{{item.name}}</view>
+          <view class="category-bar">
+            <view class="category-bar-fill" style="width: {{item.percent}}%; background-color: {{item.color}}"></view>
+          </view>
+        </view>
+        <view class="category-detail">
+          <view class="category-amount">¥{{item.amount}}</view>
+          <view class="category-percent">{{item.percent}}%</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{!hasData}}">
+    <view class="empty-icon"></view>
+    <text class="empty-text">{{currentYear}}年{{currentMonth}}月暂无数据</text>
+    <text class="empty-hint">快去记一笔吧</text>
+  </view>
+</view>
